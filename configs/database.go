@@ -1,4 +1,4 @@
-package database
+package configs
 
 import (
 	"fmt"
@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/huda7077/go-fiber-boilerplate/internal/config"
+
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -22,7 +22,7 @@ var (
 
 func Connect() (*gorm.DB, error) {
 	once.Do(func() {
-		cfg := config.Cfg
+		cfg := Cfg
 		dbCfg := cfg.DB
 
 		dsn := fmt.Sprintf(

@@ -4,10 +4,10 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/huda7077/go-fiber-boilerplate/internal/config"
+	"github.com/huda7077/go-fiber-boilerplate/configs"
 )
 
-func NewLogger(cfg *config.Config) *slog.Logger {
+func NewLogger(cfg *configs.Config) *slog.Logger {
 	var handler slog.Handler
 
 	slogLevel := slog.LevelInfo
@@ -32,6 +32,6 @@ func NewLogger(cfg *config.Config) *slog.Logger {
 	)
 }
 
-func SetupDefault(cfg *config.Config) {
+func SetupDefault(cfg *configs.Config) {
 	slog.SetDefault(NewLogger(cfg))
 }

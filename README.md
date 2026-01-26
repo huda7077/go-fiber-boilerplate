@@ -1,208 +1,190 @@
-```md
-# Go Backend Template
+# Go Fiber Boilerplate
 
-**Fiber + GORM + PostgreSQL + Viper**
+A production-ready boilerplate for building REST APIs with Go and Fiber framework, following clean architecture principles.
 
-A production-ready backend template built with **Golang**, designed for scalability, maintainability, and clean architecture.  
-This template is suitable for REST APIs, SaaS backends, and microservices.
+## 🚀 Features
 
----
-
-## ✨ Tech Stack
-
-- **Golang**
-- **Fiber** – Fast HTTP framework
-- **GORM** – ORM for database access
-- **PostgreSQL** – Relational database
-- **Viper** – Configuration management
-- **dotenv (.env)** – Environment variables
-
----
+- ⚡ **Fiber Framework** - Fast, minimalist web framework
+- 🏗️ **Clean Architecture** - Separation of concerns with clear layers
+- 🗄️ **PostgreSQL** - Robust relational database
+- 🔄 **GORM** - Feature-rich ORM
+- 🔥 **Hot Reload** - Development with Air
+- 🐳 **Docker Support** - Containerized development environment
+- 📝 **Structured Logging** - Using Go's slog package
+- ✅ **Input Validation** - Request validation with go-playground/validator
+- 🛡️ **Error Handling** - Custom error types and centralized error handler
+- ⚙️ **Environment Config** - Configuration management with Viper
 
 ## 📁 Project Structure
-```
 
+```
 .
 ├── cmd/
-│ └── server/
-│ └── main.go # Application entry point
-│
+│   └── app/                    # Application entrypoint
+│       └── main.go
+├── configs/                    # Configuration files
+│   ├── config.go              # App configuration
+│   └── database.go            # Database connection
 ├── internal/
-│ ├── config/ # Application configuration (Viper)
-│ ├── database/ # Database connection (GORM)
-│ ├── handlers/ # HTTP handlers (controllers)
-│ ├── middleware/ # Middlewares (auth, logging, etc.)
-│ ├── model/ # GORM models / entities
-│ ├── repository/ # Data access layer
-│ ├── routes/ # Fiber routes
-│ └── services/ # Business logic
-│
-├── pkg/
-│ └── utils/ # Shared utility/helper functions
-│
-├── .env # Environment variables (local, ignored)
-├── .env.example # Environment variable example
-├── .gitignore
-├── go.mod
-├── go.sum
+│   ├── delivery/              # Presentation layer
+│   │   └── http/
+│   │       ├── handler/       # HTTP handlers
+│   │       ├── middleware/    # HTTP middlewares
+│   │       ├── request/       # Request DTOs
+│   │       └── response/      # Response DTOs
+│   ├── domain/                # Business logic layer
+│   │   ├── entity/            # Domain entities/models
+│   │   └── usecase/           # Business use cases (to be implemented)
+│   └── repository/            # Data access layer (to be implemented)
+├── pkg/                       # Reusable packages
+│   ├── exception/             # Custom error types
+│   ├── logger/                # Logging utilities
+│   ├── utils/                 # General utilities
+│   └── validation/            # Validation helpers
+├── migrations/                # Database migrations
+├── .air.toml                  # Air configuration for hot reload
+├── .env.example               # Environment variables example
+├── docker-compose.yaml        # Docker compose configuration
+├── Dockerfile                 # Docker image definition
+├── Makefile                   # Build and development commands
 └── README.md
-
 ```
 
----
+## 🛠️ Prerequisites
 
-## 🧠 Architecture Overview
+- Go 1.23 or higher
+- Docker & Docker Compose (optional, for containerized database)
+- PostgreSQL (if not using Docker)
+- Air (for hot reload): `go install github.com/air-verse/air@latest`
 
-This template follows a **layered (clean) architecture**:
+## 📦 Installation
 
+1. Clone the repository
+```bash
+git clone <your-repo-url>
+cd go-fiber-boilerplate
 ```
 
-HTTP (Fiber)
-↓
-Handler
-↓
-Service (Business Logic)
-↓
-Repository (GORM)
-↓
-PostgreSQL
-
-````
-
-### Key Principles
-- Separation of Concerns
-- Dependency Injection
-- Testability
-- Production-ready structure
-
----
-
-## ⚙️ Configuration (Viper)
-
-Application configuration is managed using **Viper**, supporting:
-- `.env` files
-- OS environment variables
-- Default values
-
-### `.env.example`
-
-```env
-APP_PORT=3000
-
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=postgres
-DB_NAME=app_db
-DB_SSLMODE=disable
-DB_TIMEZONE=Asia/Jakarta
-````
-
-> ⚠️ Do NOT commit `.env` to version control.
-> Always use `.env.example` as a reference.
-
----
-
-## 🔌 Database (GORM + PostgreSQL)
-
-Database connection is initialized once at application startup using GORM.
-
-Example DSN format:
-
-```
-host=localhost user=postgres password=postgres dbname=app_db port=5432 sslmode=disable TimeZone=Asia/Jakarta
+2. Install dependencies
+```bash
+go mod download
 ```
 
-Connection pooling is configured for production use:
-
-- Max open connections
-- Max idle connections
-- Connection lifetime
-
----
-
-## 🚀 Running the Application
-
-### 1️⃣ Copy environment file
-
+3. Copy environment file
 ```bash
 cp .env.example .env
 ```
 
-### 2️⃣ Install dependencies
+4. Configure your `.env` file with your settings
+
+5. Start PostgreSQL (using Docker)
+```bash
+make docker-up
+```
+
+## 🚀 Running the Application
+
+### Development Mode (with hot reload)
+```bash
+make watch
+```
+
+### Build and Run
+```bash
+make run
+```
+
+### Build Only
+```bash
+make build
+```
+
+The server will start on `http://localhost:8080` (or the port specified in your `.env` file)
+
+## 🐳 Docker Commands
 
 ```bash
-go mod tidy
+# Start database container
+make docker-up
+
+# Stop database container
+make docker-down
 ```
 
-### 3️⃣ Run the server
+## 📝 Available Endpoints
 
-```bash
-go run ./cmd/server
+- `GET /` - Welcome message
+- `GET /health` - Health check endpoint
+
+## 🏗️ Development Guide
+
+### Adding a New Feature
+
+1. **Define Entity** in `internal/domain/entity/`
+2. **Create Repository Interface** in `internal/repository/`
+3. **Implement Use Case** in `internal/domain/usecase/`
+4. **Create Request/Response DTOs** in `internal/delivery/http/request` and `response/`
+5. **Implement Handler** in `internal/delivery/http/handler/`
+6. **Register Routes** in your route setup
+
+### Error Handling
+
+The boilerplate includes custom error types:
+- `ValidationError` - For validation failures
+- `NotFoundError` - For resource not found
+- `UnauthorizedError` - For authentication failures
+- `ConflictError` - For resource conflicts
+- `BadRequestError` - For bad requests
+
+Example usage:
+```go
+return exception.NotFoundError{Message: "User not found"}
 ```
 
-The application will be available at:
+### Adding Validation
 
-```
-http://localhost:8080
-```
+Use struct tags for validation:
+```go
+type CreateUserRequest struct {
+    Name  string `json:"name" validate:"required,min=3"`
+    Email string `json:"email" validate:"required,email"`
+}
 
----
+// In handler
+validation.Validate(&request)
+```
 
 ## 🧪 Testing
 
-This template is **fully test-ready**:
-
-- **Service layer** can be unit-tested without a database (mock repository)
-- **Repository layer** can be tested with a test database
-- **Handler layer** can be tested using Fiber's testing utilities
-
-Run all tests:
-
 ```bash
+# Run tests
 go test ./...
+
+# Run tests with coverage
+go test -cover ./...
 ```
 
----
+## 📚 Tech Stack
 
-## 🔐 Environment Strategy
+- [Fiber](https://gofiber.io/) - Web framework
+- [GORM](https://gorm.io/) - ORM
+- [Viper](https://github.com/spf13/viper) - Configuration
+- [Validator](https://github.com/go-playground/validator) - Validation
+- [Air](https://github.com/air-verse/air) - Hot reload
 
-- Local development: `.env`
-- CI / Production: OS environment variables
-- Configuration validation is performed at startup (fail-fast)
+## 🤝 Contributing
 
----
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-## 📌 Best Practices Applied
+## 📄 License
 
-- `cmd/server` used as the executable entry point
-- `internal` directory to restrict package visibility
-- Centralized configuration management (Viper)
-- No hardcoded credentials
-- Ready for Docker, CI/CD, and cloud environments
+This project is licensed under the MIT License.
 
----
+## 👤 Author
 
-## 📦 Suitable Use Cases
+Your Name
 
-- REST API backend
-- SaaS backend
-- Assessment / job board systems
-- Internal tools
-- Microservices
+## 🙏 Acknowledgments
 
----
-
-## 📝 License
-
-MIT License
-
----
-
-## 🙌 Author
-
-Built with ❤️ using Golang.
-
-```
-
-```
+- Inspired by clean architecture principles
+- Built with love using Go and Fiber

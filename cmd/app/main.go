@@ -7,20 +7,20 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/huda7077/go-fiber-boilerplate/internal/config"
-	"github.com/huda7077/go-fiber-boilerplate/internal/database"
-	"github.com/huda7077/go-fiber-boilerplate/internal/middleware"
+	"github.com/huda7077/go-fiber-boilerplate/configs"
+	"github.com/huda7077/go-fiber-boilerplate/internal/delivery/http/middleware"
+	"github.com/huda7077/go-fiber-boilerplate/pkg/exception"
 	"github.com/huda7077/go-fiber-boilerplate/pkg/logger"
 )
 
 func main() {
-	config.Load()
-	logger.SetupDefault(config.Cfg)
+	configs.Load()
+	logger.SetupDefault(configs.Cfg)
 
 	if !fiber.IsChild() {
-		slog.Info("application starting", "port", config.Cfg.AppPort)
+		slog.Info("application starting", "port", configs.Cfg.AppPort)
 	}
-	db := database.MustConnect()
+	db := configs.MustConnect()
 	_ = db
 
 	app := fiber.New(fiber.Config{
@@ -28,17 +28,8 @@ func main() {
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 5 * time.Second,
 		IdleTimeout:  5 * time.Second,
-		// Prefork:      config.Cfg.IsProduction(), // if you want to use prefork in production uncomment this
-		ErrorHandler: func(c *fiber.Ctx, err error) error {
-			slog.Error("fiber error occurred",
-				slog.String("path", c.Path()),
-				slog.String("method", c.Method()),
-				slog.Any("error", err),
-			)
-			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-				"error": "internal server error",
-			})
-		},
+		// Prefork:      configs.Cfg.IsProduction(), // if you want to use prefork in production uncomment this
+		ErrorHandler: exception.ErrorHandler,
 	})
 
 	app.Use(middleware.Recover())
@@ -53,12 +44,12 @@ func main() {
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{
 			"status": "healthy",
-			"env":    config.Cfg.Env,
+			"env":    configs.Cfg.Env,
 			"time":   time.Now().Format(time.RFC3339),
 		})
 	})
 
-	listenAddr := fmt.Sprintf(":%d", config.Cfg.AppPort)
+	listenAddr := fmt.Sprintf(":%d", configs.Cfg.AppPort)
 	if !fiber.IsChild() {
 		slog.Info("server listening", "address", listenAddr)
 	}
